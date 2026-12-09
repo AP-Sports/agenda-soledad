@@ -16,7 +16,6 @@
   const dialog = $("booking-dialog");
   const input = $("client-name");
   let selectedSlotId = null;
-  let weekOffset = 0;
 
   function dateKey(date) {
     const y = date.getFullYear();
@@ -45,18 +44,26 @@
   }
 
   const slots = makeSlots();
-  const weeks = [];
+  const dates = [];
   for (const slot of slots) {
-    const monday = new Date(slot.date);
-    const day = monday.getDay();
-    monday.setDate(monday.getDate() - (day === 0 ? 6 : day - 1));
-    const key = dateKey(monday);
-    let week = weeks.find(item => item.key === key);
-    if (!week) {
-      week = { key, monday, slots: [] };
-      weeks.push(week);
+    const key = dateKey(slot.date);
+    let day = dates.find(item => item.key === key);
+    if (!day) {
+      day = { key, date: slot.date, slots: [] };
+      dates.push(day);
     }
-    week.slots.push(slot);
+    day.slots.push(slot);
+  }
+
+  const months = [];
+  for (const day of dates) {
+    const key = `${day.date.getFullYear()}-${day.date.getMonth()}`;
+    let month = months.find(item => item.key === key);
+    if (!month) {
+      month = { key, date: day.date, days: [] };
+      months.push(month);
+    }
+    month.days.push(day);
   }
 
   function loadBookings() {
@@ -82,70 +89,81 @@
     const reserved = slots.filter(slot => bookings[slot.id]?.booked).length;
     $("reserved-count").textContent = reserved;
     $("free-count").textContent = slots.length - reserved;
-    $("week-count").textContent = weeks.length;
+    $("total-count").textContent = slots.length;
   }
 
   function render() {
-    const week = weeks[weekOffset];
-    if (!week) return;
+    const container = $("months");
+    container.innerHTML = "";
 
-    $("period-title").textContent = `${MONTH_NAMES[week.monday.getMonth()]} ${week.monday.getFullYear()}`;
-    $("previous").disabled = weekOffset === 0;
-    $("next").disabled = weekOffset === weeks.length - 1;
+    for (const month of months) {
+      const section = document.createElement("section");
+      section.className = "month-section";
 
-    const end = week.slots[week.slots.length - 1].date;
-    $("weeks").innerHTML = "";
-    const card = document.createElement("article");
-    card.className = "week-card";
+      const monthTitle = document.createElement("h3");
+      monthTitle.className = "month-title";
+      monthTitle.textContent = `${MONTH_NAMES[month.date.getMonth()]} ${month.date.getFullYear()}`;
+      section.append(monthTitle);
 
-    const heading = document.createElement("div");
-    heading.className = "week-heading";
-    const title = document.createElement("h3");
-    title.className = "day-title";
-    title.textContent = `Semana del ${formatDate(week.monday, { day: "numeric", month: "long" })}`;
-    const range = document.createElement("span");
-    range.className = "week-date";
-    range.textContent = formatDate(end, { day: "numeric", month: "short" });
-    heading.append(title, range);
+      const dayList = document.createElement("div");
+      dayList.className = "day-list";
 
-    const list = document.createElement("div");
-    list.className = "slot-list";
-    for (const slot of week.slots) {
-      const booking = bookings[slot.id] || {};
-      const isBooked = Boolean(booking.booked);
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = `slot${isBooked ? " is-booked" : ""}`;
-      button.setAttribute("aria-label", `${DAY_NAMES[slot.date.getDay()]} ${formatDate(slot.date, { day: "numeric", month: "long" })}, ${slot.time}, ${isBooked ? "reservado" : "disponible"}`);
+      for (const day of month.days) {
+        const card = document.createElement("article");
+        card.className = "day-card";
 
-      const time = document.createElement("span");
-      time.className = "slot-time";
-      time.textContent = slot.time;
+        const heading = document.createElement("div");
+        heading.className = "day-heading";
+        const title = document.createElement("h4");
+        title.className = "day-title";
+        title.textContent = `${DAY_NAMES[day.date.getDay()]} ${formatDate(day.date, { day: "numeric" })}`;
+        heading.append(title);
 
-      const details = document.createElement("span");
-      details.className = "slot-details";
-      const state = document.createElement("span");
-      state.className = "slot-state";
-      state.textContent = isBooked ? "Reservado" : "Disponible";
-      details.append(state);
+        const list = document.createElement("div");
+        list.className = "slot-list";
 
-      if (isBooked && booking.client) {
-        const client = document.createElement("span");
-        client.className = "slot-client";
-        client.textContent = booking.client;
-        details.append(client);
+        for (const slot of day.slots) {
+          const booking = bookings[slot.id] || {};
+          const isBooked = Boolean(booking.booked);
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = `slot${isBooked ? " is-booked" : ""}`;
+          button.setAttribute("aria-label", `${DAY_NAMES[slot.date.getDay()]} ${formatDate(slot.date, { day: "numeric", month: "long" })}, ${slot.time}, ${isBooked ? "reservado" : "disponible"}`);
+
+          const time = document.createElement("span");
+          time.className = "slot-time";
+          time.textContent = `${slot.time} hs`;
+
+          const details = document.createElement("span");
+          details.className = "slot-details";
+          const state = document.createElement("span");
+          state.className = "slot-state";
+          state.textContent = isBooked ? "Reservado" : "Disponible";
+          details.append(state);
+
+          if (isBooked && booking.client) {
+            const client = document.createElement("span");
+            client.className = "slot-client";
+            client.textContent = booking.client;
+            details.append(client);
+          }
+
+          const badge = document.createElement("span");
+          badge.className = "slot-badge";
+          badge.textContent = isBooked ? "Ocupado" : "Libre";
+          button.append(time, details, badge);
+          button.addEventListener("click", () => openBooking(slot));
+          list.append(button);
+        }
+
+        card.append(heading, list);
+        dayList.append(card);
       }
 
-      const badge = document.createElement("span");
-      badge.className = "slot-badge";
-      badge.textContent = isBooked ? "Ocupado" : "Libre";
-      button.append(time, details, badge);
-      button.addEventListener("click", () => openBooking(slot));
-      list.append(button);
+      section.append(dayList);
+      container.append(section);
     }
 
-    card.append(heading, list);
-    $("weeks").append(card);
     updateSummary();
   }
 
@@ -181,20 +199,6 @@
     saveBookings();
     dialog.close();
     render();
-  });
-
-  $("previous").addEventListener("click", () => {
-    if (weekOffset > 0) {
-      weekOffset--;
-      render();
-    }
-  });
-
-  $("next").addEventListener("click", () => {
-    if (weekOffset < weeks.length - 1) {
-      weekOffset++;
-      render();
-    }
   });
 
   $("reset").addEventListener("click", () => {
