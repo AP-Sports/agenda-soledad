@@ -108,7 +108,27 @@ h1 span { color: #b47e98; }
 .button { flex: 1; padding: 12px; border: 0; border-radius: 12px; font-weight: 700; }
 .button-light { border: 1px solid var(--line); color: var(--wine); background: #fff; }
 .button-primary { color: #fff; background: var(--wine); }
-.release-button.visible { display: block; }
+#booking-dialog #release-booking.release-button.visible {
+  display: block;
+  width: 100%;
+  margin-top: 18px;
+  padding: 15px 18px;
+  border: 2px solid #c96f87;
+  border-radius: 14px;
+  background: #f8dfe6;
+  color: #783348;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  box-shadow: 0 3px 10px rgba(120, 51, 72, .12);
+}
+#booking-dialog #release-booking.release-button.visible:hover {
+  background: #f2cbd7;
+}
+#booking-dialog #release-booking.release-button.visible:active {
+  transform: scale(.98);
+}
 @media (min-width: 560px) {
   .app { padding-top: 28px; }
 }
