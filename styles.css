@@ -13,6 +13,10 @@
   --shadow: 0 12px 34px rgba(89, 48, 68, .07);
 }
 * { box-sizing: border-box; }
+html, body {
+  max-width: 100%;
+  overflow-x: clip;
+}
 body {
   margin: 0;
   background: #fbf7f9;
