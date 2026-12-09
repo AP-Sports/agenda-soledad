@@ -183,15 +183,21 @@
   $("booking-form").addEventListener("submit", (event) => {
     event.preventDefault();
     if (!selectedSlotId) return;
-    if (dialog.returnValue === "cancel") {
-      dialog.close();
+    const client = input.value.trim();
+    if (!client) {
+      input.setCustomValidity("Escribí un nombre para confirmar la reserva.");
+      input.reportValidity();
       return;
     }
-    bookings[selectedSlotId] = { booked: true, client: input.value.trim() };
+    input.setCustomValidity("");
+    bookings[selectedSlotId] = { booked: true, client };
     saveBookings();
     dialog.close();
     render();
   });
+
+  input.addEventListener("input", () => input.setCustomValidity(""));
+  $("cancel-booking").addEventListener("click", () => dialog.close());
 
   $("release-booking").addEventListener("click", () => {
     if (!selectedSlotId) return;
