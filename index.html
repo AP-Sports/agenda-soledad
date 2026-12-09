@@ -21,24 +21,20 @@
         </div>
         <div class="brand-mark" aria-hidden="true">S</div>
       </div>
-      <p class="intro">Tu semana, organizada con cariño.</p>
       <div class="summary">
         <div class="summary-card"><strong id="reserved-count">0</strong><span>Reservados</span></div>
         <div class="summary-card"><strong id="free-count">0</strong><span>Disponibles</span></div>
-        <div class="summary-card"><strong id="week-count">0</strong><span>Semanas</span></div>
+        <div class="summary-card"><strong id="total-count">0</strong><span>Total de turnos</span></div>
       </div>
     </header>
 
-    <section class="toolbar" aria-label="Navegación de semanas">
-      <button class="nav-button" id="previous" type="button" aria-label="Semana anterior">‹</button>
-      <div class="period">
-        <span class="eyebrow">AGENDA DE TURNOS</span>
-        <h2 id="period-title">Diciembre 2026</h2>
+    <section class="agenda-section" aria-label="Lista de turnos">
+      <div class="section-heading">
+        <p class="eyebrow">PRÓXIMAS FECHAS</p>
+        <h2>Agenda de turnos</h2>
       </div>
-      <button class="nav-button" id="next" type="button" aria-label="Semana siguiente">›</button>
+      <div class="month-list" id="months" aria-live="polite"></div>
     </section>
-
-    <section class="week-list" id="weeks" aria-live="polite"></section>
 
     <footer class="footer">
       <div class="legend"><span class="legend-dot free"></span> Disponible <span class="legend-dot busy"></span> Reservado</div>
