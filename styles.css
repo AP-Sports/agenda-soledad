@@ -34,6 +34,7 @@ button { cursor: pointer; }
 h1, h2, .day-title, .month-title { font-family: "Playfair Display", Georgia, serif; }
 h1 { margin: 5px 0 0; color: #633b50; font-size: 37px; font-weight: 600; letter-spacing: -.7px; }
 h1 span { color: #b47e98; }
+.period-label { margin: 5px 0 0; color: #806176; font-size: 12px; font-weight: 600; letter-spacing: .2px; }
 .brand-mark {
   display: grid; width: 49px; height: 49px; place-items: center;
   border: 1px solid #fff9; border-radius: 50%; color: var(--wine);
