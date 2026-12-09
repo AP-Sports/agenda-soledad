@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#8b536d">
+  <meta name="description" content="Agenda personal de turnos de Soledad.">
+  <title>Agenda de Soledad</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <header class="hero">
+      <div class="brand-row">
+        <div>
+          <p class="eyebrow">AGENDA PERSONAL</p>
+          <h1>Soledad<span>.</span></h1>
+        </div>
+        <div class="brand-mark" aria-hidden="true">S</div>
+      </div>
+      <p class="intro">Tu semana, organizada con cariño.</p>
+      <div class="summary">
+        <div class="summary-card"><strong id="reserved-count">0</strong><span>Reservados</span></div>
+        <div class="summary-card"><strong id="free-count">0</strong><span>Disponibles</span></div>
+        <div class="summary-card"><strong id="week-count">0</strong><span>Semanas</span></div>
+      </div>
+    </header>
+
+    <section class="toolbar" aria-label="Navegación de semanas">
+      <button class="nav-button" id="previous" type="button" aria-label="Semana anterior">‹</button>
+      <div class="period">
+        <span class="eyebrow">AGENDA DE TURNOS</span>
+        <h2 id="period-title">Diciembre 2026</h2>
+      </div>
+      <button class="nav-button" id="next" type="button" aria-label="Semana siguiente">›</button>
+    </section>
+
+    <section class="week-list" id="weeks" aria-live="polite"></section>
+
+    <footer class="footer">
+      <div class="legend"><span class="legend-dot free"></span> Disponible <span class="legend-dot busy"></span> Reservado</div>
+      <p>Los cambios se guardan automáticamente en este dispositivo.</p>
+      <button class="reset-button" id="reset" type="button">Restablecer agenda</button>
+    </footer>
+  </main>
+
+  <dialog id="booking-dialog" class="booking-dialog">
+    <form method="dialog" id="booking-form">
+      <p class="eyebrow">GESTIONAR TURNO</p>
+      <h2 id="dialog-heading">Reservar horario</h2>
+      <p class="dialog-date" id="dialog-date"></p>
+      <label for="client-name">Nombre de la clienta <span>(opcional)</span></label>
+      <input id="client-name" name="client" type="text" maxlength="70" placeholder="Escribí un nombre">
+      <div class="dialog-actions">
+        <button class="button button-light" value="cancel">Cancelar</button>
+        <button class="button button-primary" id="save-booking" value="save">Guardar reserva</button>
+      </div>
+      <button class="release-button" id="release-booking" type="button">Marcar como disponible</button>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
