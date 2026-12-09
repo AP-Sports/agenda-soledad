@@ -18,6 +18,7 @@
         <div>
           <p class="eyebrow">AGENDA PERSONAL</p>
           <h1>Soledad<span>.</span></h1>
+          <p class="period-label">Período: Diciembre 2026 – Febrero 2027</p>
           <p class="period-label">Diciembre 2026 – Febrero 2027</p>
         </div>
         <div class="brand-mark" aria-hidden="true">S</div>
@@ -49,10 +50,10 @@
       <p class="eyebrow">GESTIONAR TURNO</p>
       <h2 id="dialog-heading">Reservar horario</h2>
       <p class="dialog-date" id="dialog-date"></p>
-      <label for="client-name">Nombre de la clienta <span>(opcional)</span></label>
-      <input id="client-name" name="client" type="text" maxlength="70" placeholder="Escribí un nombre">
+      <label for="client-name">Nombre de la clienta</label>
+      <input id="client-name" name="client" type="text" maxlength="70" placeholder="Escribí un nombre" required>
       <div class="dialog-actions">
-        <button class="button button-light" value="cancel">Cancelar</button>
+        <button class="button button-light" id="cancel-booking" type="button">Cancelar</button>
         <button class="button button-primary" id="save-booking" value="save">Guardar reserva</button>
       </div>
       <button class="release-button" id="release-booking" type="button">Marcar como disponible</button>
