@@ -12,6 +12,10 @@
   const MONTH_NAMES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 
   const $ = (id) => document.getElementById(id);
+  const setText = (id, value) => {
+    const element = $(id);
+    if (element) element.textContent = value;
+  };
   const dialog = $("booking-dialog");
   const input = $("client-name");
   let selectedSlotId = null;
@@ -47,11 +51,11 @@
       const data = await api();
       bookings = data.bookings || {};
       render();
-      $("sync-status").textContent = "Agenda sincronizada";
-      $("sync-status").classList.remove("sync-error");
+      setText("sync-status", "Agenda sincronizada");
+      $("sync-status")?.classList.remove("sync-error");
     } catch (error) {
-      $("sync-status").textContent = "No se pudo sincronizar. Revisá tu conexión.";
-      $("sync-status").classList.add("sync-error");
+      setText("sync-status", "No se pudo sincronizar. Revisá tu conexión.");
+      $("sync-status")?.classList.add("sync-error");
     } finally {
       refreshInProgress = false;
     }
@@ -92,9 +96,9 @@
 
   function updateSummary() {
     const reserved = slots.filter(slot => bookings[slot.id]?.booked).length;
-    $("reserved-count").textContent = reserved;
-    $("free-count").textContent = slots.length - reserved;
-    $("total-count").textContent = slots.length;
+    setText("reserved-count", reserved);
+    setText("free-count", slots.length - reserved);
+    setText("total-count", slots.length);
   }
 
   function render() {
