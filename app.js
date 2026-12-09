@@ -201,6 +201,7 @@
 
   $("release-booking").addEventListener("click", () => {
     if (!selectedSlotId) return;
+    if (!confirm("¿Seguro que querés marcar este turno como disponible? Se eliminará la reserva actual.")) return;
     delete bookings[selectedSlotId];
     saveBookings();
     dialog.close();
