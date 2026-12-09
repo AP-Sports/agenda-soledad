@@ -1,7 +1,6 @@
 (() => {
   "use strict";
 
-  const STORAGE_KEY = "soledad-agenda-reservas-v1";
   const START_DATE = new Date(2026, 11, 9, 12);
   const END_DATE = new Date(2027, 1, 25, 12);
   const SCHEDULE = {
@@ -16,6 +15,8 @@
   const dialog = $("booking-dialog");
   const input = $("client-name");
   let selectedSlotId = null;
+  let bookings = {};
+  let refreshInProgress = false;
 
   function dateKey(date) {
     const y = date.getFullYear();
@@ -28,19 +29,42 @@
     return new Intl.DateTimeFormat("es-AR", options).format(date);
   }
 
+  async function api(path = "", options = {}) {
+    const response = await fetch(`/api/bookings${path}`, {
+      ...options,
+      headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+      cache: "no-store"
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || "No se pudo conectar con la agenda.");
+    return data;
+  }
+
+  async function refreshBookings() {
+    if (refreshInProgress) return;
+    refreshInProgress = true;
+    try {
+      const data = await api();
+      bookings = data.bookings || {};
+      render();
+      $("sync-status").textContent = "Agenda sincronizada";
+      $("sync-status").classList.remove("sync-error");
+    } catch (error) {
+      $("sync-status").textContent = "No se pudo sincronizar. Revisá tu conexión.";
+      $("sync-status").classList.add("sync-error");
+    } finally {
+      refreshInProgress = false;
+    }
+  }
+
   function makeSlots() {
-    const slots = [];
+    const result = [];
     for (let date = new Date(START_DATE); date <= END_DATE; date.setDate(date.getDate() + 1)) {
-      const times = SCHEDULE[date.getDay()] || [];
-      for (const time of times) {
-        slots.push({
-          id: `${dateKey(date)}_${time.replace(":", "")}`,
-          date: new Date(date),
-          time
-        });
+      for (const time of SCHEDULE[date.getDay()] || []) {
+        result.push({ id: `${dateKey(date)}_${time.replace(":", "")}`, date: new Date(date), time });
       }
     }
-    return slots;
+    return result;
   }
 
   const slots = makeSlots();
@@ -66,25 +90,6 @@
     month.days.push(day);
   }
 
-  function loadBookings() {
-    try {
-      const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-      return stored && typeof stored === "object" && !Array.isArray(stored) ? stored : {};
-    } catch {
-      return {};
-    }
-  }
-
-  let bookings = loadBookings();
-
-  function saveBookings() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings));
-    } catch {
-      alert("No se pudo guardar en este navegador. Revisá el espacio disponible o la configuración de privacidad.");
-    }
-  }
-
   function updateSummary() {
     const reserved = slots.filter(slot => bookings[slot.id]?.booked).length;
     $("reserved-count").textContent = reserved;
@@ -99,7 +104,6 @@
     for (const month of months) {
       const section = document.createElement("section");
       section.className = "month-section";
-
       const monthTitle = document.createElement("h3");
       monthTitle.className = "month-title";
       monthTitle.textContent = `${MONTH_NAMES[month.date.getMonth()]} ${month.date.getFullYear()}`;
@@ -111,7 +115,6 @@
       for (const day of month.days) {
         const card = document.createElement("article");
         card.className = "day-card";
-
         const heading = document.createElement("div");
         heading.className = "day-heading";
         const title = document.createElement("h4");
@@ -133,7 +136,6 @@
           const time = document.createElement("span");
           time.className = "slot-time";
           time.textContent = `${slot.time} hs`;
-
           const details = document.createElement("span");
           details.className = "slot-details";
           const state = document.createElement("span");
@@ -159,11 +161,9 @@
         card.append(heading, list);
         dayList.append(card);
       }
-
       section.append(dayList);
       container.append(section);
     }
-
     updateSummary();
   }
 
@@ -180,7 +180,7 @@
     input.focus();
   }
 
-  $("booking-form").addEventListener("submit", (event) => {
+  $("booking-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!selectedSlotId) return;
     const client = input.value.trim();
@@ -190,30 +190,50 @@
       return;
     }
     input.setCustomValidity("");
-    bookings[selectedSlotId] = { booked: true, client };
-    saveBookings();
-    dialog.close();
-    render();
+    const saveButton = $("save-booking");
+    saveButton.disabled = true;
+    try {
+      await api("", { method: "PUT", body: JSON.stringify({ slotId: selectedSlotId, client }) });
+      dialog.close();
+      await refreshBookings();
+    } catch (error) {
+      alert(error.message);
+    } finally {
+      saveButton.disabled = false;
+    }
   });
 
   input.addEventListener("input", () => input.setCustomValidity(""));
   $("cancel-booking").addEventListener("click", () => dialog.close());
 
-  $("release-booking").addEventListener("click", () => {
+  $("release-booking").addEventListener("click", async () => {
     if (!selectedSlotId) return;
     if (!confirm("¿Seguro que querés marcar este turno como disponible? Se eliminará la reserva actual.")) return;
-    delete bookings[selectedSlotId];
-    saveBookings();
-    dialog.close();
-    render();
+    try {
+      await api(`?slotId=${encodeURIComponent(selectedSlotId)}`, { method: "DELETE" });
+      dialog.close();
+      await refreshBookings();
+    } catch (error) {
+      alert(error.message);
+    }
   });
 
-  $("reset").addEventListener("click", () => {
+  $("reset").addEventListener("click", async () => {
     if (!confirm("¿Querés borrar todas las reservas y dejar todos los horarios disponibles?")) return;
-    bookings = {};
-    saveBookings();
-    render();
+    try {
+      await api("?all=1", { method: "DELETE" });
+      await refreshBookings();
+    } catch (error) {
+      alert(error.message);
+    }
   });
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) refreshBookings();
+  });
+  window.addEventListener("focus", refreshBookings);
+  window.setInterval(refreshBookings, 15000);
 
   render();
+  refreshBookings();
 })();
