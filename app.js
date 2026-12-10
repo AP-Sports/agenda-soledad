@@ -236,7 +236,7 @@
     if (!document.hidden) refreshBookings();
   });
   window.addEventListener("focus", refreshBookings);
-  window.setInterval(refreshBookings, 15000);
+  window.setInterval(refreshBookings, 1000);
 
   render();
   refreshBookings();
