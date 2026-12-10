@@ -46,10 +46,11 @@ h1 { margin: 5px 0 0; color: #633b50; font-size: 37px; font-weight: 600; letter-
 h1 span { color: #b47e98; }
 .period-label { margin: 5px 0 0; color: #806176; font-size: 12px; font-weight: 600; letter-spacing: .2px; }
 .brand-mark {
-  display: grid; width: 49px; height: 49px; place-items: center;
-  border: 1px solid #fff9; border-radius: 50%; color: var(--wine);
-  background: #fff8; font: 600 25px "Playfair Display", Georgia, serif;
+  display: grid; width: 64px; height: 64px; flex: 0 0 64px; place-items: center;
+  padding: 3px; border: 1px solid #fff9; border-radius: 18px;
+  background: #fff9; box-shadow: 0 5px 14px rgba(89, 48, 68, .08);
 }
+.brand-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
 .summary-card { padding: 11px 12px; border: 1px solid #fff9; border-radius: 14px; background: #fff9; }
 .summary-card strong { display: block; color: #633b50; font-size: 23px; line-height: 1.2; }
